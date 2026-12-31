@@ -19,11 +19,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.container_app_environment_storage_lookup : (
+        (can(regex("^([a-z])[a-z0-9-]{0,30}[a-z]?$", v.name))) && (!can(regex("-$", v.name))) && (!can(regex("--", v.name)))
+      )
+    ])
+    error_message = "all of: must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 32 characters; must not end with '-'; must not contain '--'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_app_environment_storage_lookup : (
         can(regex("^(/[^/]+/[^/]+)+$", v.container_app_environment_id))
       )
     ])
     error_message = "must be a valid Azure resource ID"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
